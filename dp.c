@@ -8,12 +8,11 @@
 int entrees;
 int num;
 sem_t *chopsticks;
-pthread_mutex_t mutex1 = PTHREAD_MUTEX_INITIALIZER;
-
+sem_t mutex1;//limits 1 philosopher from eating at a given time
 //function initializers
 void eat(int philo_num){
 
-        //pthread_mutex_lock(&mutex1);
+        sem_wait(&mutex1);
         //odd philosophers
         if(philo_num % 2 == 1){
                 sem_wait(&chopsticks[philo_num]);
@@ -32,6 +31,7 @@ void eat(int philo_num){
                 sem_post(&chopsticks[(philo_num+1)%5]);
                 sem_post(&chopsticks[philo_num]);
         }
+        sem_post(&mutex1);
         //pthread_mutex_unlock(&mutex1);
 }
 
@@ -63,6 +63,7 @@ int main(int argc, char *argv[]){
         //sem_t chopsticks[num]; //semaphore array for each chopstick
         chopsticks = malloc(num * sizeof(chopsticks[0]));
         int philo_nums[num]; // num of each philosopher to pass to philosopher()
+        sem_init(&mutex1, 0, num-1);
         //creates each thread
         for(int i = 0; i < num; i++){
                 sem_init(&chopsticks[i], 0, 1);
